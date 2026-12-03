@@ -10,7 +10,8 @@ Working branch for Week 3 data quality checks, Python basics practice, API tests
 | `sql/` | SQL checks, including `data-quality.sql` with data integrity rules and the order total vs. line items check. |
 | `python_basics/` | Python practice scripts from the code-along (`dictionaries.py`, `functions.py`, `conditionals.py`). |
 | `src/` | `profile_validator.py` (ported from Week 2 `profile-validator.ts`), plus `chatbot/` and `agent/` for black-box testing. |
-| `tests/` | pytest tests (`test_setup.py`, `test_pytest_basics.py`, `test_profile_validator.py`, `test_api.py`, `test_cart.py`, `test_shop_data.py`, and `conftest.py` fixtures). |
+| `tests/` | pytest tests (`test_setup.py`, `test_pytest_basics.py`, `test_profile_validator.py`, `test_api.py`, `test_cart.py`, `test_shop_data.py`, `test_agent.py`, and `conftest.py` fixtures). |
+| `experiments/` | Evaluation experiments, including `test_chatbot_rules.py`. |
 
 ## Day 12 Summary
 
@@ -40,40 +41,27 @@ Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --versi
 
 Create a virtual environment in the project folder:
 
-```bash
 python3 -m venv venv
-```
 
 Activate it.
 
 Mac or Linux:
 
-```bash
 source venv/bin/activate
-```
 
 Windows:
 
-```
 venv\Scripts\activate
-```
 
 Install the packages:
 
-```bash
 pip install -r requirements.txt
-```
 
-## Running tests
+## Running tests and experiments
 
-Run all tests:
-
-```bash
-pytest
-```
+- Run `pytest` (or `pytest tests/`) to run the regression tests in `tests/`.
+- Run `pytest experiments/` to run today's evaluation experiments.
 
 Run a specific test file:
 
-```bash
 pytest tests/test_shop_data.py
-```
