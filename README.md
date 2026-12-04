@@ -1,16 +1,36 @@
-# QA Bootcamp: Week 3 starter
+# QA Bootcamp: Week 3
 
-This is your starting point for Week 3. Create your own copy with **Use this template**, then clone your copy.
+Working branch for Week 3 data quality checks, Python basics practice, API tests with fixtures, and database integrity tests in pytest.
 
 ## What's in here
 
-| Folder | What it's for |
+| Folder / File | What it's for |
 |---|---|
 | `data/` | `shop.db`, a SQLite database for an online hardware shop (customers, products, orders, order_items). |
-| `sql/` | Your SQL queries go here. |
-| `python_basics/` | Your Python practice scripts go here. |
-| `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
-| `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+| `sql/` | SQL checks, including `data-quality.sql` with data integrity rules and the order total vs. line items check. |
+| `python_basics/` | Python practice scripts from the code-along (`dictionaries.py`, `functions.py`, `conditionals.py`). |
+| `src/` | `profile_validator.py` (ported from Week 2 `profile-validator.ts`), plus `chatbot/` and `agent/` for black-box testing. |
+| `tests/` | pytest tests (`test_setup.py`, `test_pytest_basics.py`, `test_profile_validator.py`, `test_api.py`, `test_cart.py`, `test_shop_data.py`, and `conftest.py` fixtures). |
+
+## Day 12 Summary
+
+- Ran SQL checks on `shop.db` in DBeaver and saved queries in `sql/data-quality.sql`:
+  - Found 3 orders pointing to missing customers.
+  - Found 2 email addresses shared across 4 customer rows.
+  - Found 4 order items with quantity below 1.
+  - Confirmed 0 products with negative stock.
+  - Found 2 orders with 0 items.
+  - Flagged order `57` where `orders.total` (`477.9`) is `10.00` higher than the sum of `quantity * unit_price` across its line items (`467.9`), using a `0.01` tolerance filter.
+- Completed Python basics scripts in `python_basics/` (`dictionaries.py`, `functions.py`, `conditionals.py`).
+- Ported `isNotified` and the three test profiles to `src/profile_validator.py`.
+- Ignored `Screenshots/` via `.gitignore` so local screenshots stay on disk and out of GitHub.
+
+## Day 13 Summary
+
+- Added pytest tests for `is_notified` in `tests/test_profile_validator.py`, covering valid notifications, missing `settings`, empty `settings`, and `None` settings, plus a parametrized test case.
+- Added product listing API tests in `tests/test_api.py` using `requests` with `timeout=10`.
+- Added `cart` and `db` fixtures in `tests/conftest.py`, including cart creation and `DELETE` cleanup after `yield`, and verified cleanup with `tests/test_cart.py`.
+- Added SQLite data quality tests in `tests/test_shop_data.py` against `data/shop.db`. Four integrity tests fail intentionally because of existing data issues in `shop.db` (orphan orders, duplicate customer emails, non-positive line-item quantities, and empty orders), while negative product stock passes.
 
 ## You need
 
@@ -44,15 +64,16 @@ Install the packages:
 pip install -r requirements.txt
 ```
 
-## Run the tests
+## Running tests
+
+Run all tests:
 
 ```bash
 pytest
 ```
 
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Run a specific test file:
 
-```python
-from chatbot import ask, all_answers
-from agent import run_agent
+```bash
+pytest tests/test_shop_data.py
 ```
