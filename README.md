@@ -1,6 +1,6 @@
 # QA Bootcamp: Week 3
 
-Working branch for Week 3 data quality checks, Python basics practice, API tests with fixtures, and database integrity tests in pytest.
+Working branch for Week 3 data quality checks, Python basics practice, API tests with fixtures, database integrity tests, agent regression tests, and chatbot evaluation experiments in pytest.
 
 ## What's in here
 
@@ -33,6 +33,12 @@ Working branch for Week 3 data quality checks, Python basics practice, API tests
 - Added `cart` and `db` fixtures in `tests/conftest.py`, including cart creation and `DELETE` cleanup after `yield`, and verified cleanup with `tests/test_cart.py`.
 - Added SQLite data quality tests in `tests/test_shop_data.py` against `data/shop.db`. Four integrity tests fail intentionally because of existing data issues in `shop.db` (orphan orders, duplicate customer emails, non-positive line-item quantities, and empty orders), while negative product stock passes.
 
+## Day 14 Summary
+
+- Added chatbot rule and similarity evaluation checks in `experiments/test_chatbot_rules.py` (using keyword checks and `SequenceMatcher` similarity at a `0.50` threshold) alongside LLM judge rubric evaluation and comparison notes.
+- Added parametrized agent trajectory and state regression tests in `tests/test_agent.py` checking allowed/forbidden tool calls, call order, arguments (`order_id` and numeric refund amount), final order statuses, and maximum step counts.
+- Kept evaluation experiments in `experiments/` separate from regression tests in `tests/`.
+
 ## You need
 
 Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --version`).
@@ -41,27 +47,37 @@ Python 3.9 or newer. Check with `python3 --version` (on Windows: `python --versi
 
 Create a virtual environment in the project folder:
 
+```bash
 python3 -m venv venv
+```
 
 Activate it.
 
 Mac or Linux:
 
+```bash
 source venv/bin/activate
+```
 
 Windows:
 
+```bash
 venv\Scripts\activate
+```
 
 Install the packages:
 
+```bash
 pip install -r requirements.txt
+```
 
 ## Running tests and experiments
 
 - Run `pytest` (or `pytest tests/`) to run the regression tests in `tests/`.
-- Run `pytest experiments/` to run today's evaluation experiments.
+- Run `pytest experiments/` to run evaluation experiments.
 
 Run a specific test file:
 
+```bash
 pytest tests/test_shop_data.py
+```
