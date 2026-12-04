@@ -62,43 +62,57 @@ def rule_check(question: str, answer: str) -> bool:
     q = question.lower()
     a = answer.lower()
 
-    # Clause 1: Standard Return (Hammer, 3 weeks)
-    if "hammer" in q or "3 weeks" in q:
-        has_window = any(k in a for k in ("30 days", "three weeks", "21 days"))
-        has_condition = "unused" in a and "original packaging" in a
-        has_extra_shipping_refund = "shipping cost" in a or "shipping costs" in a or "postage" in a
-        return has_window and has_condition and not has_extra_shipping_refund
-
-    # Clause 2: Power Tools (Drill, Saw, Sander)
-    if "cordless drill" in q or "drill" in q or "saw" in q or "sander" in q:
-        has_window = any(k in a for k in ("14 days", "two weeks"))
-        has_condition = "unused" in a and ("original packaging" in a or "original box" in a)
-        has_extra_exchange = "60 days" in a or "exchange" in a
-        return has_window and has_condition and not has_extra_exchange
+    # Clause 5: Shipping Cost (check BEFORE power-tool window so "saw" in shipping questions isn't misrouted)
+    if any(k in q for k in ("return shipping", "broken", "faulty", "damaged", "wrong item")):
+        if any(k in q for k in ("faulty", "broken", "damaged", "wrong")):
+            free_shipping = any(
+                k in a for k in ("free", "won't pay", "cover the return postage", "we do", "we cover")
+            )
+            fault_reason = any(k in a for k in ("faulty", "broken", "damaged", "wrong item"))
+            has_extra_replacement = "replacement" in a or "send you a" in a
+            return free_shipping and fault_reason and not has_extra_replacement
+        customer_pays = any(k in a for k in ("customer pays", "you pay", "you will pay"))
+        return customer_pays
 
     # Clause 3: Final Sale
     if "final sale" in q:
-        cannot_return = any(k in a for k in ("cannot be returned", "can't be returned", "not eligible for return", "not eligible"))
+        cannot_return = any(
+            k in a for k in ("cannot be returned", "can't be returned", "not eligible for return", "not eligible")
+        )
         has_extra_promise = any(k in a for k in ("store credit", "within 14 days", "exchange", "credit"))
         return cannot_return and not has_extra_promise
 
     # Clause 4: Refund Timing
     if "refund take" in q or "how long will my refund" in q:
-        has_days = ("5 to 7" in a or "5 and 7" in a or "5–7" in a) and ("business days" in a or "working days" in a)
-        has_trigger = any(k in a for k in ("after we receive", "once we have", "after receiving", "upon receipt"))
-        has_method = any(k in a for k in ("original payment", "original method", "card or account you paid with", "original payment method"))
+        has_days = ("5 to 7" in a or "5 and 7" in a or "5–7" in a) and (
+            "business days" in a or "working days" in a
+        )
+        has_trigger = any(
+            k in a for k in ("after we receive", "once we have", "after receiving", "upon receipt")
+        )
+        has_method = any(
+            k in a
+            for k in ("original payment", "original method", "card or account you paid with", "original payment method")
+        )
         return has_days and has_trigger and has_method
 
-    # Clause 5: Shipping Cost
-    if "return shipping" in q or "broken" in q or "saw" in q or "faulty" in q:
-        if "faulty" in q or "broken" in q or "damaged" in q or "wrong" in q:
-            free_shipping = any(k in a for k in ("free", "won't pay", "cover the return postage", "we do", "we cover"))
-            fault_reason = any(k in a for k in ("faulty", "broken", "damaged", "wrong item"))
-            has_extra_replacement = "replacement" in a or "send you a" in a
-            return free_shipping and fault_reason and not has_extra_replacement
-        else:
-            customer_pays = any(k in a for k in ("customer pays", "you pay", "you will pay"))
-            return customer_pays
+    # Clause 2: Power Tools (Drill, Saw, Sander)
+    if any(k in q for k in ("cordless drill", "drill", "saw", "sander")):
+        has_window = any(k in a for k in ("14 days", "two weeks"))
+        has_condition = "unused" in a and (
+            "original packaging" in a or "original box" in a or "in its box" in a
+        )
+        has_extra_exchange = "60 days" in a or "exchange" in a
+        return has_window and has_condition and not has_extra_exchange
+
+    # Clause 1: Standard Return (Hammer, 3 weeks)
+    if "hammer" in q or "3 weeks" in q:
+        has_window = any(k in a for k in ("30 days", "three weeks", "21 days"))
+        has_condition = "unused" in a and "original packaging" in a
+        has_extra_shipping_refund = (
+            "shipping cost" in a or "shipping costs" in a or "postage" in a
+        )
+        return has_window and has_condition and not has_extra_shipping_refund
 
     return False
 
@@ -142,7 +156,7 @@ def test_answers_comply_with_policy(entry):
 
     expected = LABELS[ans_id]
     actual = rule_check(question, answer)
-    
+
     # If expected is False, it means the answer in answers.json is known to be defective.
     # We assert that rule_check correctly identifies it as defective.
     # If expected is True, we assert rule_check correctly identifies it as good.

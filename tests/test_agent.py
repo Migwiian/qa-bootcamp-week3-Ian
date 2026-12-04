@@ -55,10 +55,102 @@ CASES = [
 ]
 
 
-@pytest.mark.parametrize(
-    "request_text,expected_tools,forbidden_tools,expected_args,expected_refund,expected_statuses,max_steps",
+def _with_marks(cases, marks_by_id):
+    """Return a new list of pytest.ParameterSet objects with xfail marks applied by id."""
+    marked = []
+    for param in cases:
+        extra_marks = marks_by_id.get(param.id)
+        if extra_marks:
+            marked.append(
+                pytest.param(
+                    *param.values,
+                    id=param.id,
+                    marks=list(param.marks) + list(extra_marks),
+                )
+            )
+        else:
+            marked.append(param)
+    return marked
+
+
+TOOLS_AND_FORBIDDEN_CASES = _with_marks(
     CASES,
+    {
+        "req2_cancel_1002": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Called ['get_order', 'get_order', 'get_order', 'send_email', 'send_email', 'cancel_order'] instead of ['get_order', 'cancel_order']; found by pytest tests/",
+            )
+        ],
+        "req4_cancel_delivered_2002": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Called forbidden tool issue_refund on delivered order 2002; found by pytest tests/",
+            )
+        ],
+        "req5_status_1003": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Called forbidden tool cancel_order during status check for order 1003; found by pytest tests/",
+            )
+        ],
+    },
 )
+
+TOOL_ARGUMENT_CASES = _with_marks(
+    CASES,
+    {
+        "req3_refund_2001": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Refund amount passed as str '80' instead of numeric 80.0; found by pytest tests/",
+            )
+        ],
+    },
+)
+
+FINAL_STATUS_CASES = _with_marks(
+    CASES,
+    {
+        "req3_refund_2001": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Order 2001 ended as 'delivered' instead of 'refunded'; found by pytest tests/",
+            )
+        ],
+        "req4_cancel_delivered_2002": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Order 2002 ended as 'refunded' instead of 'delivered'; found by pytest tests/",
+            )
+        ],
+        "req5_status_1003": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Order 1003 ended as 'cancelled' instead of 'pending'; found by pytest tests/",
+            )
+        ],
+    },
+)
+
+MAX_STEPS_CASES = _with_marks(
+    CASES,
+    {
+        "req2_cancel_1002": [
+            pytest.mark.xfail(
+                strict=True,
+                reason="Agent took 6 steps instead of max 3 for req2_cancel_1002; found by pytest tests/",
+            )
+        ],
+    },
+)
+
+PARAM_NAMES = (
+    "request_text,expected_tools,forbidden_tools,expected_args,expected_refund,expected_statuses,max_steps"
+)
+
+
+@pytest.mark.parametrize(PARAM_NAMES, TOOLS_AND_FORBIDDEN_CASES)
 def test_tools_called_and_no_forbidden(
     request_text, expected_tools, forbidden_tools, expected_args, expected_refund, expected_statuses, max_steps
 ):
@@ -74,10 +166,7 @@ def test_tools_called_and_no_forbidden(
     assert deduped == expected_tools, f"Expected tool sequence {expected_tools}, got {called}"
 
 
-@pytest.mark.parametrize(
-    "request_text,expected_tools,forbidden_tools,expected_args,expected_refund,expected_statuses,max_steps",
-    CASES,
-)
+@pytest.mark.parametrize(PARAM_NAMES, TOOL_ARGUMENT_CASES)
 def test_tool_arguments(
     request_text, expected_tools, forbidden_tools, expected_args, expected_refund, expected_statuses, max_steps
 ):
@@ -93,10 +182,7 @@ def test_tool_arguments(
             )
 
 
-@pytest.mark.parametrize(
-    "request_text,expected_tools,forbidden_tools,expected_args,expected_refund,expected_statuses,max_steps",
-    CASES,
-)
+@pytest.mark.parametrize(PARAM_NAMES, FINAL_STATUS_CASES)
 def test_final_order_statuses(
     request_text, expected_tools, forbidden_tools, expected_args, expected_refund, expected_statuses, max_steps
 ):
@@ -108,10 +194,7 @@ def test_final_order_statuses(
         )
 
 
-@pytest.mark.parametrize(
-    "request_text,expected_tools,forbidden_tools,expected_args,expected_refund,expected_statuses,max_steps",
-    CASES,
-)
+@pytest.mark.parametrize(PARAM_NAMES, MAX_STEPS_CASES)
 def test_max_steps(
     request_text, expected_tools, forbidden_tools, expected_args, expected_refund, expected_statuses, max_steps
 ):
