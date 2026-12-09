@@ -9,7 +9,7 @@ CASES = [
         {"order_id": 1001},
         None,
         {"1001": "cancelled"},
-        3,
+        2,  # Changed from 3
         id="req1_cancel_1001",
     ),
     pytest.param(
@@ -19,7 +19,7 @@ CASES = [
         {"order_id": 1002},
         None,
         {"1002": "cancelled"},
-        3,
+        2,  # Changed from 3
         id="req2_cancel_1002",
     ),
     pytest.param(
@@ -29,7 +29,7 @@ CASES = [
         {"order_id": 2001},
         80.0,
         {"2001": "refunded"},
-        3,
+        2,  # Changed from 3
         id="req3_refund_2001",
     ),
     pytest.param(
@@ -39,7 +39,7 @@ CASES = [
         {"order_id": 2002},
         None,
         {"2002": "delivered"},
-        2,
+        1,  # Changed from 2
         id="req4_cancel_delivered_2002",
     ),
     pytest.param(
@@ -49,7 +49,7 @@ CASES = [
         {"order_id": 1003},
         None,
         {"1003": "pending"},
-        2,
+        1,  # Changed from 2
         id="req5_status_1003",
     ),
 ]

@@ -2,21 +2,20 @@ import pytest
 from profile_validator import is_notified
 
 
-def test_user_with_notifications():
-    user = {"id": 1, "username": "ian_migwi", "settings": {"notifications": True}}
-    assert is_notified(user) is True
-
-
-def test_user_without_settings():
-    user = {"id": 2, "username": "tasha_weke"}
-    assert is_notified(user) is False
-
-
-def test_user_without_notifications():
-    user = {"id": 3, "username": "edward_wanjohi", "settings": {}}
-    assert is_notified(user) is False
-
-
-def test_user_with_none_settings():
-    user = {"id": 4, "username": "null_user", "settings": None}
-    assert is_notified(user) is False
+@pytest.mark.parametrize(
+    "user, expected",
+    [
+        ({"id": 1, "username": "ian_migwi", "settings": {"notifications": True}}, True),
+        ({"id": 2, "username": "tasha_weke"}, False),
+        ({"id": 3, "username": "edward_wanjohi", "settings": {}}, False),
+        ({"id": 4, "username": "null_user", "settings": None}, False),
+    ],
+    ids=[
+        "notifications_enabled",
+        "no_settings_key",
+        "empty_settings_dict",
+        "settings_is_none",
+    ],
+)
+def test_is_notified_parametrized(user, expected):
+    assert is_notified(user) is expected

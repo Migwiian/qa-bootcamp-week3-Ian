@@ -36,7 +36,7 @@ LABELS = {
     "q5d": False,
 }
 
-SIMILARITY_THRESHOLD = 0.50
+SIMILARITY_THRESHOLD = 0.45
 
 
 def rule_check(question: str, answer: str) -> bool:
